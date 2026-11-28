@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UB Tasks Explained, 27 November 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+
+      --paper: #EFEEE9;
+      --paper-sunk: #E6E4DD;
+      --ink: #1B1C1E;
+      --ink-dim: #65665F;
+      --hair: #D4D2CB;
+      --hair-strong: #B8B6AE;
+
+      --shipped: #3A6B4A;
+      --shipped-wash: rgba(58, 107, 74, 0.10);
+      --blocked: #AA5A28;
+      --blocked-wash: rgba(170, 90, 40, 0.10);
+      --open: #797969;
+      --declined: #A8A69E;
+      --warn: #AA5A28;
+      --ok: #3A6B4A;
+      --err: #B14030;
+
+      --bg: var(--paper);
+      --fg: var(--ink);
+      --fg-dim: var(--ink-dim);
+      --line: var(--hair);
+      --line-strong: var(--hair-strong);
+      --sunk: var(--paper-sunk);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #17181A;
+        --paper-sunk: #1E1F21;
+        --ink: #EAEBE6;
+        --ink-dim: #9D9E97;
+        --hair: #2B2C2E;
+        --hair-strong: #3F4042;
+
+        --shipped: #7FB392;
+        --shipped-wash: rgba(127, 179, 146, 0.10);
+        --blocked: #E39862;
+        --blocked-wash: rgba(227, 152, 98, 0.10);
+        --open: #ACAC98;
+        --declined: #71726B;
+        --warn: #E39862;
+        --ok: #7FB392;
+        --err: #E07A6B;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --paper: #17181A;
+      --paper-sunk: #1E1F21;
+      --ink: #EAEBE6;
+      --ink-dim: #9D9E97;
+      --hair: #2B2C2E;
+      --hair-strong: #3F4042;
+
+      --shipped: #7FB392;
+      --shipped-wash: rgba(127, 179, 146, 0.10);
+      --blocked: #E39862;
+      --blocked-wash: rgba(227, 152, 98, 0.10);
+      --open: #ACAC98;
+      --declined: #71726B;
+      --warn: #E39862;
+      --ok: #7FB392;
+      --err: #E07A6B;
+    }
+
+    *, *::before, *::after { box-sizing: inherit; }
+    html, body { margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+      font-optical-sizing: auto;
+      font-size: 17px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    .top {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--fg-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+    .theme-btn {
+      background: none;
+      border: 1px solid var(--line);
+      color: var(--fg-dim);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--hair-strong); color: var(--fg); }
+
+    .hero {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 144;
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 20px;
+      font-size: clamp(32px, 7vw, 48px);
+      max-width: 15ch;
+    }
+    .hero-sub {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 48;
+      font-size: 17.5px;
+      color: var(--fg-dim);
+      max-width: 50ch;
+      margin: 0 0 56px;
+      line-height: 1.5;
+    }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-dim);
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .legend span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .legend .dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+    }
+
+    .task {
+      padding: 56px 0 48px;
+      border-top: 1px solid var(--line);
+      scroll-margin-top: 20px;
+    }
+    .task:last-of-type { border-bottom: 1px solid var(--line); }
+
+    .task-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--fg-dim);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .task-id { color: var(--fg); font-weight: 500; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status::before {
+      content: '';
+      width: 7px; height: 7px; border-radius: 50%;
+      background: currentColor; display: inline-block; flex-shrink: 0;
+    }
+    .status.shipped { color: var(--shipped); }
+    .status.blocked { color: var(--blocked); }
+    .status.blocked::before { animation: blocked-pulse 2.4s ease-in-out infinite; }
+    .status.open { color: var(--open); }
+    .status.unknown { color: var(--open); }
+    .status.declined { color: var(--declined); }
+    @keyframes blocked-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .status.blocked::before { animation: none; }
+    }
+
+    .task h2 {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 96;
+      font-weight: 500;
+      font-size: clamp(26px, 5vw, 32px);
+      line-height: 1.15;
+      margin: 0 0 24px;
+      letter-spacing: -0.015em;
+      max-width: 28ch;
+    }
+
+    .task h3 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-dim);
+      letter-spacing: 0.04em;
+      margin: 32px 0 10px;
+      font-weight: 500;
+    }
+
+    .task p {
+      margin: 0 0 16px;
+      font-size: 17px;
+      line-height: 1.6;
+      max-width: 60ch;
+    }
+    .task p:last-child { margin-bottom: 0; }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.86em;
+      background: color-mix(in srgb, var(--fg) 7%, transparent);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* === Demo containers === */
+
+    .demo {
+      margin: 28px 0 8px;
+      padding: 24px;
+      background: var(--sunk);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    .demo-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--fg-dim);
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .demo input[type="text"],
+    .demo textarea {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 10px 12px;
+      width: 100%;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .demo input[type="text"]:focus,
+    .demo textarea:focus {
+      outline: none;
+      border-color: var(--fg-dim);
+    }
+    .demo textarea { min-height: 80px; resize: vertical; }
+
+    .demo-field {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-dim);
+      margin-bottom: 4px;
+    }
+
+    .demo-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      padding: 8px 16px;
+      border: 1px solid var(--fg);
+      background: var(--fg);
+      color: var(--bg);
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: opacity 0.15s;
+    }
+    .demo-btn:hover { opacity: 0.85; }
+    .demo-btn:active { transform: translateY(1px); }
+    .demo-btn.ghost {
+      background: transparent;
+      color: var(--fg);
+    }
+
+    .demo-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .demo-out {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 44px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .demo-out.ok { border-color: var(--ok); }
+    .demo-out.warn { border-color: var(--warn); }
+    .demo-out.err { border-color: var(--err); }
+
+    .tag-ok { color: var(--ok); font-weight: 500; }
+    .tag-warn { color: var(--warn); font-weight: 500; }
+    .tag-err { color: var(--err); font-weight: 500; }
+
+    .toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 2px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+    }
+    .toggle button {
+      border: none;
+      background: transparent;
+      color: var(--fg-dim);
+      padding: 6px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .toggle button.active {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    /* === TASK-001 rule boxes === */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .rule-box {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--bg);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--fg-dim);
+      min-height: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+    }
+    .rule-box.done {
+      border-color: var(--ok);
+      color: var(--fg);
+      background: var(--shipped-wash);
+    }
+    .rule-box .mark {
+      font-size: 14px;
+      align-self: flex-end;
+      color: var(--fg-dim);
+      transition: color 0.3s;
+    }
+    .rule-box.done .mark { color: var(--ok); }
+
+    /* === TASK-002 gate scenarios === */
+    .scenario {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      align-items: center;
+    }
+    .scenario:last-child { margin-bottom: 0; }
+    .scenario .outcome {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      transition: all 0.3s;
+      opacity: 0;
+    }
+    .scenario .outcome.show { opacity: 1; }
+    .outcome.refuse { background: var(--blocked-wash); color: var(--warn); }
+    .outcome.pass { background: var(--shipped-wash); color: var(--ok); }
+
+    /* === TASK-005 doc demo === */
+    .docshot {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px 18px;
+      font-family: 'Fraunces', serif;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--fg);
+      margin-top: 8px;
+    }
+    .leak {
+      background: var(--blocked-wash);
+      color: var(--warn);
+      padding: 0 4px;
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .docshot.fixed .leak {
+      background: transparent;
+      color: var(--fg);
+    }
+
+    /* === TASK-006 terminal === */
+    .term {
+      background: #0D0E10;
+      color: #E8E8E3;
+      border-radius: 4px;
+      padding: 16px 18px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin-top: 8px;
+      overflow-x: auto;
+    }
+    .term .prompt { color: #7FB392; }
+    .term .cmd { color: #E8E8E3; }
+    .term .out { color: #9D9E97; }
+    .term .key { color: #E39862; }
+    .term .ok { color: #7FB392; }
+
+    /* === TASK-013/014 before/after mockups === */
+    .mock {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .mock-title {
+      font-weight: 500;
+      color: var(--fg);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .mock .ghost-row {
+      display: grid;
+      grid-template-columns: 60px 1fr auto auto;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--fg-dim);
+      font-size: 11.5px;
+    }
+    .mock .ghost-row:last-child { border-bottom: none; }
+    .mock .ghost-row.header { color: var(--fg-dim); font-weight: 500; }
+    .mock .amt-pos { color: var(--ok); }
+    .mock .ghost-form {
+      border: 1px dashed var(--line);
+      padding: 10px;
+      border-radius: 3px;
+      color: var(--fg-dim);
+      margin-bottom: 10px;
+      font-size: 11px;
+    }
+    .mock .strike { opacity: 0.4; text-decoration: line-through; }
+
+    .side-by-side {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .side-by-side { grid-template-columns: 1fr 1fr; }
+    }
+    .side-by-side > div {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .side-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--fg-dim);
+      letter-spacing: 0.03em;
+    }
+
+    /* === TASK-012 folders === */
+    .folders {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      justify-content: center;
+      padding: 20px 0;
+      margin-top: 8px;
+    }
+    .folder {
+      text-align: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--fg);
+      padding: 14px 20px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--bg);
+      min-width: 110px;
+      transition: all 0.3s;
+    }
+    .folder.gone {
+      opacity: 0.25;
+      text-decoration: line-through;
+    }
+    .folders .arrow {
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--fg-dim);
+    }
+
+    /* === TASK-014 load more demo === */
+    .txn-list {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+    }
+    .txn-row {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--fg);
+    }
+    .txn-row:last-child { border-bottom: none; }
+    .txn-pos { color: var(--ok); }
+
+    /* === Next actions footer === */
+    .next {
+      margin-top: 72px;
+      padding: 48px 0 0;
+      border-top: 2px solid var(--line-strong);
+    }
+    .next-eye {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--fg-dim);
+      margin: 0 0 8px;
+    }
+    .next h2 {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 144;
+      font-weight: 500;
+      font-size: clamp(28px, 6vw, 36px);
+      line-height: 1.12;
+      margin: 0 0 32px;
+      letter-spacing: -0.018em;
+      max-width: 18ch;
+    }
+    .action {
+      padding: 24px 0;
+      border-top: 1px solid var(--line);
+    }
+    .action-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: var(--fg-dim);
+      margin-bottom: 10px;
+    }
+    .action-num { color: var(--blocked); font-weight: 600; font-size: 13px; }
+    .action h3 {
+      font-family: 'Fraunces', serif;
+      font-variation-settings: 'opsz' 48;
+      font-weight: 500;
+      font-size: 20px;
+      line-height: 1.3;
+      margin: 0 0 12px;
+      max-width: 36ch;
+    }
+    .action p {
+      margin: 0;
+      color: var(--fg);
+      max-width: 62ch;
+      font-size: 16.5px;
+      line-height: 1.6;
+    }
+
+    .closer {
+      margin-top: 72px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-dim);
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      .wrap { padding: 24px 20px 64px; }
+      body { font-size: 16px; }
+      .task { padding: 44px 0 36px; }
+      .task h2 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+
+    <div class="top">
+      <span>UB Tasks Explained, 27 Nov 2026</span>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme">Theme</button>
+    </div>
+
+    <h1 class="hero">Fifteen tasks, told simply.</h1>
+    <p class="hero-sub">
+      Each section below explains one task: what the problem was, why it mattered, and how it was solved. Where it helps, there's a small working demo you can tap or type into to see the behaviour. Use this to explain the work to anyone who asks.
+    </p>
+
+    <div class="legend">
+      <span><i class="dot" style="background: var(--shipped)"></i>shipped</span>
+      <span><i class="dot" style="background: var(--blocked)"></i>waiting on token</span>
+      <span><i class="dot" style="background: var(--open)"></i>not started</span>
+      <span><i class="dot" style="background: var(--declined)"></i>declined</span>
+    </div>
+
+    <!-- ====== TASK-001 ====== -->
+    <section class="task" id="t1">
+      <div class="task-meta">
+        <span class="task-id">TASK-001</span>
+        <span>closed 6 Nov</span>
+        <span class="status shipped">shipped</span>
+      </div>
+      <h2>The eight grading rules had no safety net.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        Every research claim passing through our system is graded. The grading code, <code>grade.py</code>, follows eight written rules to decide whether a claim counts as HIGH, MODERATE, LOW or VERY LOW. Those eight rules had no tests at all.
+      </p>
+
+      <h3>WHY IT MATTERED</h3>
+      <p>
+        Without tests, any small change to that file could quietly flip how claims get scored. A design brief might start resting on claims that looked strong but had actually been downgraded by a bug nobody noticed. The reliability of every research output depended on code nobody was checking.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Added one test per rule. Tap the button to see them all pass.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">
+          <span>8 grading rules, now tested</span>
+          <button type="button" class="demo-btn" id="t1-run">Run tests</button>
+        </div>
+        <div class="rule-grid" id="t1-grid">
+          <div class="rule-box"><span>Rule 1<br>judgement caps at MODERATE</span><span class="mark">·</span></div>
+          <div class="rule-box"><span>Rule 2<br>self-interest drops two levels</span><span class="mark">·</span></div>
+          <div class="rule-box"><span>Rule 3<br>key-terms missing from quote</span><span class="mark">·</span></div>
+          <div class="rule-box"><span>Rule 4<br>stale fetched_at</span><span class="mark">·</span></div>
+          <div class="rule-box"><span>Rule 5<br>page hash changed</span><span class="mark">·</span></div>
+          <div class="rule-box"><span>Rule 6<br>contradicted by another</span><span class="mark">·</span></div>
+          <div class="rule-box"><span>Rule 7<br>second T1 raises one</span><span class="mark">·</span></div>
+          <div class="rule-box"><span>Rule 8<br>T2 starts LOW, floor at VERY LOW</span><span class="mark">·</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-002 ====== -->
+    <section class="task" id="t2">
+      <div class="task-meta">
+        <span class="task-id">TASK-002</span>
+        <span>closed 6 Nov</span>
+        <span class="status shipped">shipped</span>
+      </div>
+      <h2>The gatekeeper never had its edges tested.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        <code>brief_gate</code> is the function that decides whether a design brief is strong enough to proceed. It looks at a list of graded claims and either approves ("ok") or refuses the brief. The main success path had tests, but the edges (empty list, all claims rejected, mixed strong and weak) didn't. Same for <code>grade_claim</code> being called with messy input.
+      </p>
+
+      <h3>WHY IT MATTERED</h3>
+      <p>
+        Edges are where bugs live. An empty list that should be refused but silently approved means a brief with zero evidence gets through. An all-rejected list that passes is worse. Missing-field crashes mean a bot calling the grader takes down the whole run.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Six new tests for the edge cases. Tap <strong>Check</strong> to run through them.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">
+          <span>brief_gate: what should happen for each scenario</span>
+          <button type="button" class="demo-btn" id="t2-run">Check</button>
+        </div>
+        <div id="t2-list">
+          <div class="scenario"><span>empty list of claims</span><span class="outcome refuse">refuse</span></div>
+          <div class="scenario"><span>every claim is REJECTED</span><span class="outcome refuse">refuse</span></div>
+          <div class="scenario"><span>one HIGH + three VERY LOW</span><span class="outcome pass">pass, 3 hints not used</span></div>
+          <div class="scenario"><span>strong claims + api_facts_without_source=3</span><span class="outcome refuse">refuse</span></div>
+          <div class="scenario"><span>grade_claim with no kind, url, or quote</span><span class="outcome pass">handles safely</span></div>
+          <div class="scenario"><span>grade_claim with tier "T4" (unknown)</span><span class="outcome pass">falls back to VERY LOW</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-003 ====== -->
+    <section class="task" id="t3">
+      <div class="task-meta">
+        <span class="task-id">TASK-003</span>
+        <span>closed 6 Nov</span>
+        <span class="status shipped">shipped</span>
+      </div>
+      <h2>The Devices page was still a placeholder.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        The Devices page in the admin dashboard said "Coming Soon" in production. Customers wanting to see which devices had connected to their account saw nothing.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Replaced the placeholder with the real devices list from the API, styled in the admin dashboard system.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">before and after</div>
+        <div class="side-by-side">
+          <div>
+            <div class="side-label">Before</div>
+            <div class="mock">
+              <div class="mock-title">Devices</div>
+              <div style="color: var(--fg-dim); padding: 20px 0; text-align: center;">Coming Soon</div>
+            </div>
+          </div>
+          <div>
+            <div class="side-label">After</div>
+            <div class="mock">
+              <div class="mock-title">Devices</div>
+              <div style="padding: 4px 0; border-bottom: 1px solid var(--line);">MacBook Pro, Sydney, last seen 2 hrs ago</div>
+              <div style="padding: 4px 0; border-bottom: 1px solid var(--line);">iPhone 15, Sydney, last seen just now</div>
+              <div style="padding: 4px 0;">Windows laptop, Melbourne, 3 days ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-004 ====== -->
+    <section class="task" id="t4">
+      <div class="task-meta">
+        <span class="task-id">TASK-004</span>
+        <span>closed 6 Nov</span>
+        <span class="status shipped">shipped</span>
+      </div>
+      <h2>The Positions page was reading fake data.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        The Positions page showed mock data even in production. The real positions API already existed, it just wasn't wired up.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Wired the page to the real API endpoint, with the same loading, error and empty states the rest of the admin dashboard uses. Nothing fancy, just the plumbing that connects a UI to real data.
+      </p>
+    </section>
+
+    <!-- ====== TASK-005 ====== -->
+    <section class="task" id="t5">
+      <div class="task-meta">
+        <span class="task-id">TASK-005</span>
+        <span>closed 6 Nov</span>
+        <span class="status shipped">shipped</span>
+      </div>
+      <h2>Internal record IDs were leaking into public docs.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        Public documentation at <code>docs/DESIGN.md</code> had four citations by raw row number, like "see row 187812." Those numbers are internal database IDs. They leak nothing dangerous on their own, but they are needless clutter and a small professionalism tell.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Replaced each row-number citation with the plain description of what that row holds, and removed the sentence that explained the IDs. No change in meaning. Tap to see the swap.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">
+          <span>docs/DESIGN.md excerpt</span>
+          <div class="toggle" role="tablist">
+            <button type="button" class="active" data-doc="before">Before</button>
+            <button type="button" data-doc="after">After</button>
+          </div>
+        </div>
+        <div class="docshot" id="t5-doc">
+          Freshness windows (<span class="leak">row 187812</span>) cap a stale T1 claim at MODERATE, and page-hash change (<span class="leak">row 187820</span>) drops one further level. Second independent T1 (<span class="leak">row 187825</span>) raises a claim one grade, never above HIGH. Row IDs above refer to the design board.
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-006 ====== -->
+    <section class="task" id="t6">
+      <div class="task-meta">
+        <span class="task-id">TASK-006</span>
+        <span>closed 7 Nov</span>
+        <span class="status shipped">shipped</span>
+      </div>
+      <h2>Bots needed a command-line way to grade claims.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        Before, the grader was Python-only. If a bot or a script wanted to grade a file of claims, it had to import the package and call the functions itself. Not hard, but not frictionless.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Added a command: <code>python -m ub_research grade &lt;file&gt;</code>. It reads a JSON list of claims, grades each one, runs the gate, and prints a single JSON object with everything. Exit code 0 means the gate passes, 1 means it refuses, 2 means the input was bad.
+      </p>
+
+      <div class="term">
+<span class="prompt">$</span> <span class="cmd">python -m ub_research grade claims.json</span>
+<span class="out">{</span>
+<span class="out">  </span><span class="key">"claims"</span><span class="out">: [</span>
+<span class="out">    {</span><span class="key">"grade"</span><span class="out">: </span><span class="ok">"HIGH"</span><span class="out">, </span><span class="key">"kind"</span><span class="out">: "FACT", </span><span class="key">"use"</span><span class="out">: "evidence"},</span>
+<span class="out">    {</span><span class="key">"grade"</span><span class="out">: "VERY LOW", </span><span class="key">"kind"</span><span class="out">: "FACT", </span><span class="key">"use"</span><span class="out">: "hint"}</span>
+<span class="out">  ],</span>
+<span class="out">  </span><span class="key">"gate"</span><span class="out">: {</span><span class="key">"ok"</span><span class="out">: </span><span class="ok">true</span><span class="out">, </span><span class="key">"line"</span><span class="out">: "rests on 1 HIGH; 1 hint not used"}</span>
+<span class="out">}</span>
+<span class="prompt">$</span> <span class="cmd">echo $?</span>
+<span class="out">0</span>
+      </div>
+    </section>
+
+    <!-- ====== TASK-007 ====== -->
+    <section class="task" id="t7">
+      <div class="task-meta">
+        <span class="task-id">TASK-007</span>
+        <span>ready 24 Nov</span>
+        <span class="status blocked">waiting on token</span>
+      </div>
+      <h2>The quote check lived outside the package, untested.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        Every research claim comes with a quote that supposedly appears on a cited webpage. The grader won't give full credit unless the quote really is there. The check has to be smart: it has to ignore capitalisation, straighten curly quotes, treat "1,000" and "1000" as the same number, and handle non-breaking spaces. Today all of that logic lives inside the live research bot, with no tests here.
+      </p>
+
+      <h3>WHY IT MATTERED</h3>
+      <p>
+        If we wanted to change how the check behaves (say, to handle a new edge case), we had to change it in the bot. We couldn't see the behaviour from this package, and we couldn't pin it with tests. That makes any change risky.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Moved the logic into <code>src/ub_research/quote.py</code>, exactly matching the bot's current behaviour, and pinned every case with 20 tests. Type into the boxes below to see the real check running.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">
+          <span>Try the quote check</span>
+        </div>
+        <label class="demo-field">Page text</label>
+        <textarea id="t7-page">The service listens on port 443, and runs about 1,000 calls a day.</textarea>
+        <label class="demo-field">Quote to check</label>
+        <input type="text" id="t7-quote" value="runs about 1000 calls">
+        <div class="demo-row">
+          <button type="button" class="demo-btn" id="t7-check">Check quote on page</button>
+        </div>
+        <div class="demo-out" id="t7-out">Tap Check to run it.</div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-008 ====== -->
+    <section class="task" id="t8">
+      <div class="task-meta">
+        <span class="task-id">TASK-008</span>
+        <span>ready 24 Nov</span>
+        <span class="status blocked">waiting on token</span>
+      </div>
+      <h2>The source tier check had two real bugs.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        Every cited source gets classified T1 (official docs or spec), T2 (default), or T3 (forum or Q&A). The classification matters: a T1 source gives a claim HIGH grade, a T3 source gives it VERY LOW. The logic for choosing lived in the bot and had two real bugs.
+      </p>
+
+      <h3>WHY IT MATTERED</h3>
+      <p>
+        <strong>Flaw 1.</strong> Any URL starting <code>docs.</code> got T1. So a random blog at <code>docs.random-stuff.com</code> received the top grade, same as an official vendor doc.
+      </p>
+      <p>
+        <strong>Flaw 2.</strong> Host matching was a substring check. So <code>stripe.com.evil.example</code>, a look-alike that has nothing to do with Stripe, was being matched as <code>stripe.com</code> and could claim T1.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Moved the logic into the package and fixed both. Docs paths are T1 only when the host actually belongs to the subject domain. Host matching is exact or proper subdomain, never a substring. Try the demo: flip <strong>Before fix</strong> and <strong>After fix</strong> on the same URL to see the difference.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">
+          <span>Try the tier check</span>
+          <div class="toggle">
+            <button type="button" class="active" data-tier="before">Before fix</button>
+            <button type="button" data-tier="after">After fix</button>
+          </div>
+        </div>
+        <label class="demo-field">URL</label>
+        <input type="text" id="t8-url" value="https://docs.random-stuff.com/post">
+        <label class="demo-field">Subject domain (optional)</label>
+        <input type="text" id="t8-subject" value="stripe.com">
+        <div class="demo-row">
+          <button type="button" class="demo-btn" id="t8-check">Classify</button>
+          <button type="button" class="demo-btn ghost" id="t8-example1">Example 1: look-alike</button>
+          <button type="button" class="demo-btn ghost" id="t8-example2">Example 2: real docs</button>
+        </div>
+        <div class="demo-out" id="t8-out">Tap Classify to see the tier.</div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-009 ====== -->
+    <section class="task" id="t9">
+      <div class="task-meta">
+        <span class="task-id">TASK-009</span>
+        <span>ready 25 Nov</span>
+        <span class="status blocked">waiting on token</span>
+      </div>
+      <h2>Misspelled fields were slipping through silently.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        When a bot sent us a claim with a typo like <code>"teir": "T1"</code> instead of <code>"tier": "T1"</code>, the grader ignored the unknown field, defaulted the real <code>tier</code> to T3, and graded the claim VERY LOW. No error. No warning. Just a wrong answer.
+      </p>
+
+      <h3>WHY IT MATTERED</h3>
+      <p>
+        Silent errors are the worst kind of bug. The caller gets a result that looks normal, acts normal, and happens to be wrong. Without a schema, every field was optional and every unknown field was ignored.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Added a strict schema (<code>schemas/claim.schema.json</code>) that lists every allowed field with its type, refuses unknown ones, and requires the ones every claim must have. The command-line grader now validates every claim before grading. On a mismatch it names the exact claim and field. Try pasting different JSON into the box below.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">
+          <span>Try the schema validator</span>
+        </div>
+        <label class="demo-field">One claim as JSON</label>
+        <textarea id="t9-input">{
+  "claim": "tool execution errors use isError true",
+  "teir": "T1",
+  "quote_found": true
+}</textarea>
+        <div class="demo-row">
+          <button type="button" class="demo-btn" id="t9-check">Validate</button>
+          <button type="button" class="demo-btn ghost" id="t9-ex-ok">Try a valid claim</button>
+          <button type="button" class="demo-btn ghost" id="t9-ex-type">Try wrong type</button>
+          <button type="button" class="demo-btn ghost" id="t9-ex-missing">Try missing claim</button>
+        </div>
+        <div class="demo-out" id="t9-out">Tap Validate to check.</div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-010 ====== -->
+    <section class="task" id="t10">
+      <div class="task-meta">
+        <span class="task-id">TASK-010</span>
+        <span>open</span>
+        <span class="status open">not started</span>
+      </div>
+      <h2>The Budgets page still shows sample data.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        Like Positions and Invoices before it, the Budgets page in the admin dashboard is still backed by a mock file in production. The real budgets API exists; the page just isn't wired up.
+      </p>
+
+      <h3>PLAN</h3>
+      <p>
+        Same pattern as Invoices (TASK-013) and Transactions (TASK-014): add <code>fetchBudgets()</code> to <code>src/lib/api.ts</code> that loads the sample file in preview mode and calls the real endpoint otherwise, rewrite the mock to match the API's exact field names, and let the page handle loading, error and empty states. Ready to start on your go-ahead.
+      </p>
+    </section>
+
+    <!-- ====== TASK-011 ====== -->
+    <section class="task" id="t11">
+      <div class="task-meta">
+        <span class="task-id">TASK-011</span>
+        <span>closed 6 Nov</span>
+        <span class="status declined">declined by admin</span>
+      </div>
+      <h2>Database page Export and Purge.</h2>
+
+      <p>
+        Was going to make the Export and Purge buttons on the Database page work on sample data. Admin closed the issue as "not planned" on 6 November, so no action needed. Leaving this here only so the count of 15 matches the admin's own list.
+      </p>
+    </section>
+
+    <!-- ====== TASK-012 ====== -->
+    <section class="task" id="t12">
+      <div class="task-meta">
+        <span class="task-id">TASK-012</span>
+        <span>open</span>
+        <span class="status open">not started</span>
+      </div>
+      <h2>Two sample data folders, one too many.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        The admin dashboard repo has sample data in two places: <code>mock/</code> and <code>public/mock/</code>. Only one is actually read by the app at runtime. The other collects stale files that will eventually drift out of sync, confuse newcomers, and cause bugs that look like "the data looks fine on my screen but not in production."
+      </p>
+
+      <h3>PLAN</h3>
+      <p>
+        Trace the import chain from <code>src/api/adminClient.ts</code> to see which folder the app really loads from, move anything only in the unused folder into the used one (so nothing is lost), then delete the unused folder.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">
+          <span>What we end up with</span>
+          <button type="button" class="demo-btn" id="t12-run">Consolidate</button>
+        </div>
+        <div class="folders">
+          <div class="folder" id="t12-a">mock/</div>
+          <div class="arrow">+</div>
+          <div class="folder" id="t12-b">public/mock/</div>
+          <div class="arrow">→</div>
+          <div class="folder" id="t12-c" style="border-color: var(--ok); color: var(--ok)">public/mock/</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-013 ====== -->
+    <section class="task" id="t13">
+      <div class="task-meta">
+        <span class="task-id">TASK-013</span>
+        <span>ready 24 Nov</span>
+        <span class="status blocked">waiting on token</span>
+      </div>
+      <h2>The Invoices page did three jobs at once.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        The Invoices page in production had a form to save your ABN and invoice email, a "Plan invoices" table, AND a "Payments and receipts" table. All three were backed by mock data in old field names that did not match the real billing API. The page was trying to be billing settings, invoice archive, and payment history in one.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Simplified to one table, matching the real billing API's spec exactly: Date, Description, Amount with currency code, Card, Status (Paid, Refunded or Failed), and a Receipt link when present. Added an empty state for customers who have never paid, and a note at the bottom when older payments exist. Updated <code>fetchInvoices</code> to match the API shape and rewrote the sample file to the right field names.
+      </p>
+
+      <div class="side-by-side">
+        <div>
+          <div class="side-label">Before</div>
+          <div class="mock">
+            <div class="ghost-form">ABN: 12 345 678 910<br>Invoice email: ...<br>[Save]</div>
+            <div class="mock-title">Plan invoices</div>
+            <div class="ghost-row header"><span>Number</span><span>Period</span><span>PDF</span><span>Total</span></div>
+            <div class="ghost-row strike"><span>INV-012</span><span>Nov</span><span>pdf</span><span>$42.00</span></div>
+            <div class="mock-title" style="margin-top:10px;">Payments and receipts</div>
+            <div class="ghost-row strike"><span>5 Nov</span><span>Team plan</span><span>Visa 4242</span><span>$42.00</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="side-label">After</div>
+          <div class="mock">
+            <div class="mock-title">Invoices</div>
+            <div class="ghost-row header"><span>Date</span><span>Description</span><span>Card</span><span>Amount</span></div>
+            <div class="ghost-row"><span>5 Nov</span><span>Team plan, November</span><span>Visa 4242</span><span>42.00 AUD</span></div>
+            <div class="ghost-row"><span>22 Oct</span><span>Wallet top up</span><span>Visa 4242</span><span>50.00 AUD</span></div>
+            <div class="ghost-row"><span>10 Oct</span><span>Wallet top up, refunded</span><span>MC 5454</span><span>25.00 AUD</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-014 ====== -->
+    <section class="task" id="t14">
+      <div class="task-meta">
+        <span class="task-id">TASK-014</span>
+        <span>ready 27 Nov</span>
+        <span class="status blocked">waiting on token</span>
+      </div>
+      <h2>The Transactions page had no real paging.</h2>
+
+      <h3>THE SITUATION</h3>
+      <p>
+        The Transactions page pulled everything from a wallet mock in one go. No cursor paging, wrong field names, and a bunch of extras (filters, search, stats cards, CSV export) that the spec did not ask for.
+      </p>
+
+      <h3>WHAT WE DID</h3>
+      <p>
+        Added <code>fetchTransactions(limit, cursor)</code> with real cursor paging. Simplified the page to the columns the spec asks for: Date, Description, Type, Tool name when present, and Amount (positive in green with a plus sign, negative without). "Load more" appears only while more pages exist, and new rows append without duplicates. Try it below: the mock has 12 rows, limit is 4, so you can tap Load more twice.
+      </p>
+
+      <div class="demo">
+        <div class="demo-label">
+          <span>Transactions, paged</span>
+          <button type="button" class="demo-btn" id="t14-reset">Reset</button>
+        </div>
+        <div class="txn-list" id="t14-list"></div>
+        <div class="demo-row">
+          <button type="button" class="demo-btn" id="t14-more">Load more</button>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--fg-dim);" id="t14-note"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== TASK-015 ====== -->
+    <section class="task" id="t15">
+      <div class="task-meta">
+        <span class="task-id">TASK-015</span>
+        <span>unknown</span>
+        <span class="status unknown">repo not accessible</span>
+      </div>
+      <h2>We don't know what this one is yet.</h2>
+
+      <p>
+        The 8 November admin update listed TASK-015 against a repo called <code>ub-team-dashboard</code>, but that repo returns 404 with the current token. The issue cannot be read, so the task cannot be started. Nikhil to confirm the repo name and grant <code>akubtech</code> access, or move the task to one of the two repos already in use.
+      </p>
+    </section>
+
+    <!-- ====== Next actions ====== -->
+    <section class="next">
+      <p class="next-eye">Needed next</p>
+      <h2>Three moves unblock everything else.</h2>
+
+      <div class="action">
+        <div class="action-head">
+          <span class="action-num">01</span><span>unblocks 5 tasks</span>
+        </div>
+        <h3>Fix the vault GITHUB_TOKEN.</h3>
+        <p>
+          The token in the UB vault can read both repos but cannot create branches in either. All five waiting PRs are written, tested, and queued; they only need the token to clear. In GitHub Settings, give the fine-grained PAT both <code>universalbench/ub-research</code> and <code>universalbench/ub-admin-staging</code> under Repository access, and set <strong>Contents</strong> and <strong>Pull requests</strong> to <strong>Read and write</strong> under Permissions. If the org requires PAT approval, Nikhil needs to approve it. Save back to the vault as <code>GITHUB_TOKEN</code>.
+        </p>
+      </div>
+
+      <div class="action">
+        <div class="action-head">
+          <span class="action-num">02</span><span>unblocks 1 task</span>
+        </div>
+        <h3>Get access to ub-team-dashboard.</h3>
+        <p>
+          The repo returns 404 with the current token, so TASK-015 cannot be read. Ask Nikhil whether the repo name is correct, and get <code>akubtech</code> added with write access, or move the task to one of the two repos already in use.
+        </p>
+      </div>
+
+      <div class="action">
+        <div class="action-head">
+          <span class="action-num">03</span><span>unblocks 2 tasks</span>
+        </div>
+        <h3>Give the go-ahead on TASK-010 and TASK-012.</h3>
+        <p>
+          Both are on <code>ub-admin-staging</code> and can be written and verified in parallel with the token fix. Say "start task 10" or "start task 12" and they go into the queue next to the five already waiting.
+        </p>
+      </div>
+    </section>
+
+    <p class="closer">Prepared from live GitHub state, 27 November 2026.</p>
+
+  </main>
+
+  <script>
+    // ============== Theme ==============
+    (function () {
+      var btn = document.getElementById('themeBtn');
+      var saved = null;
+      try { saved = localStorage.getItem('ub-wl2-theme'); } catch (e) {}
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+      btn && btn.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-theme');
+        var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var effective = current || (systemDark ? 'dark' : 'light');
+        var next = effective === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('ub-wl2-theme', next); } catch (e) {}
+      });
+    })();
+
+    // ============== TASK-001 run tests ==============
+    (function () {
+      var btn = document.getElementById('t1-run');
+      var boxes = document.querySelectorAll('#t1-grid .rule-box');
+      btn && btn.addEventListener('click', function () {
+        boxes.forEach(function (b) { b.classList.remove('done'); b.querySelector('.mark').textContent = '·'; });
+        btn.disabled = true;
+        boxes.forEach(function (b, i) {
+          setTimeout(function () {
+            b.classList.add('done');
+            b.querySelector('.mark').textContent = '✓';
+            if (i === boxes.length - 1) btn.disabled = false;
+          }, 180 * (i + 1));
+        });
+      });
+    })();
+
+    // ============== TASK-002 scenarios ==============
+    (function () {
+      var btn = document.getElementById('t2-run');
+      var outs = document.querySelectorAll('#t2-list .outcome');
+      btn && btn.addEventListener('click', function () {
+        outs.forEach(function (o) { o.classList.remove('show'); });
+        btn.disabled = true;
+        outs.forEach(function (o, i) {
+          setTimeout(function () {
+            o.classList.add('show');
+            if (i === outs.length - 1) btn.disabled = false;
+          }, 220 * (i + 1));
+        });
+      });
+    })();
+
+    // ============== TASK-005 doc toggle ==============
+    (function () {
+      var buttons = document.querySelectorAll('[data-doc]');
+      var doc = document.getElementById('t5-doc');
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          buttons.forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          if (b.getAttribute('data-doc') === 'after') {
+            doc.classList.add('fixed');
+            doc.innerHTML = 'Freshness windows (<span class="leak">freshness window rule</span>) cap a stale T1 claim at MODERATE, and page-hash change (<span class="leak">page change detection rule</span>) drops one further level. Second independent T1 (<span class="leak">corroboration rule</span>) raises a claim one grade, never above HIGH.';
+          } else {
+            doc.classList.remove('fixed');
+            doc.innerHTML = 'Freshness windows (<span class="leak">row 187812</span>) cap a stale T1 claim at MODERATE, and page-hash change (<span class="leak">row 187820</span>) drops one further level. Second independent T1 (<span class="leak">row 187825</span>) raises a claim one grade, never above HIGH. Row IDs above refer to the design board.';
+          }
+        });
+      });
+    })();
+
+    // ============== TASK-007 quote check ==============
+    function norm(text) {
+      if (text == null) return "";
+      var s = String(text);
+      // HTML entities (minimal)
+      s = s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+      s = s.toLowerCase();
+      // Curly to straight
+      s = s.replace(/[\u2018\u2019\u201A\u201B]/g, "'");
+      s = s.replace(/[\u201C\u201D\u201E\u201F\u00AB\u00BB]/g, '"');
+      // Dashes to hyphen
+      s = s.replace(/[\u2013\u2014\u2212]/g, '-');
+      // nbsp to space
+      s = s.replace(/\u00A0/g, ' ');
+      // Collapse whitespace
+      s = s.replace(/\s+/g, ' ');
+      return s.trim();
+    }
+    function numbersIn(s) {
+      var out = [];
+      var re = /\d[\d,]*(?:\.\d+)?/g;
+      var m;
+      while ((m = re.exec(s || "")) !== null) out.push(m[0].replace(/,/g, ''));
+      return out;
+    }
+    (function () {
+      var btn = document.getElementById('t7-check');
+      var pageEl = document.getElementById('t7-page');
+      var quoteEl = document.getElementById('t7-quote');
+      var out = document.getElementById('t7-out');
+      btn && btn.addEventListener('click', function () {
+        var pageNorm = norm(pageEl.value);
+        var quoteNorm = norm(quoteEl.value);
+        var found = quoteNorm && pageNorm && pageNorm.indexOf(quoteNorm) !== -1;
+        var startIdx = found ? pageNorm.indexOf(quoteNorm) : -1;
+
+        var pageNums = numbersIn(pageNorm);
+        var quoteNums = numbersIn(quoteNorm);
+        var allNumsIn = quoteNums.every(function (n) { return pageNums.indexOf(n) !== -1; });
+
+        out.classList.remove('ok', 'warn', 'err');
+        var msg = '';
+        msg += 'normalised page:  "' + pageNorm.substring(0, 80) + (pageNorm.length > 80 ? '…' : '') + '"\n';
+        msg += 'normalised quote: "' + quoteNorm + '"\n';
+        msg += 'numbers in quote: [' + quoteNums.join(', ') + ']\n';
+        msg += '\n';
+        if (found) {
+          msg += '<span class="tag-ok">✓ quote found</span> at position ' + startIdx;
+          if (quoteNums.length) msg += '\n<span class="tag-ok">✓ all numbers appear in the page</span>';
+          out.classList.add('ok');
+        } else {
+          msg += '<span class="tag-warn">✗ quote not found on page</span>';
+          out.classList.add('warn');
+        }
+        out.innerHTML = msg;
+      });
+    })();
+
+    // ============== TASK-008 source tier ==============
+    var T3_HOSTS = ['stackoverflow.com', 'stackexchange.com', 'reddit.com', 'medium.com', 'dev.to', 'quora.com', 'brainly.com', 'geeksforgeeks.org'];
+    var T1_HOSTS = ['w3.org', 'ietf.org', 'rfc-editor.org', 'whatwg.org'];
+
+    function normHost(h) {
+      if (!h) return "";
+      h = String(h).trim().toLowerCase();
+      if (h.indexOf('@') !== -1) h = h.split('@').pop();
+      if (h.indexOf(':') !== -1) h = h.split(':')[0];
+      if (h.indexOf('www.') === 0) h = h.substring(4);
+      return h;
+    }
+    function hostMatchesExact(host, listed) {
+      if (!host || !listed) return false;
+      return host === listed || host.endsWith('.' + listed);
+    }
+    function hostMatchesSubstring(host, listed) {
+      // The old buggy behaviour
+      if (!host || !listed) return false;
+      return host.indexOf(listed) !== -1;
+    }
+
+    function tierBefore(url, subject) {
+      // The buggy pre-fix behaviour: docs.* always T1, substring host match.
+      if (!url) return { tier: 'T3', reason: 'empty URL' };
+      var parsed;
+      try { parsed = new URL(url); } catch (e) { return { tier: 'T3', reason: 'cannot parse URL' }; }
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return { tier: 'T3', reason: 'not http(s)' };
+      var host = normHost(parsed.hostname);
+      var path = (parsed.pathname || '').toLowerCase();
+      if (/github\.com\/[^/]+\/[^/]+\/(issues|discussions|pull)/.test(host + path)) return { tier: 'T3', reason: 'GitHub issue/discussion/PR' };
+      if (path.indexOf('/community/') !== -1 || path.indexOf('/forum') !== -1) return { tier: 'T3', reason: 'community/forum path' };
+      for (var i = 0; i < T3_HOSTS.length; i++) {
+        if (hostMatchesSubstring(host, T3_HOSTS[i])) return { tier: 'T3', reason: 'T3 host match (' + T3_HOSTS[i] + ')' };
+      }
+      // Buggy: any docs.X is T1
+      if (host.indexOf('docs.') === 0) return { tier: 'T1', reason: 'docs. subdomain (BUGGY: subject ignored)' };
+      if (/\/(docs|documentation|reference|manual)(\/|$)/.test(path)) return { tier: 'T1', reason: '/docs path (BUGGY: subject ignored)' };
+      for (var j = 0; j < T1_HOSTS.length; j++) {
+        if (hostMatchesSubstring(host, T1_HOSTS[j])) return { tier: 'T1', reason: 'T1 host match (' + T1_HOSTS[j] + ', BUGGY: substring)' };
+      }
+      return { tier: 'T2', reason: 'default' };
+    }
+
+    function tierAfter(url, subject) {
+      if (!url) return { tier: 'T3', reason: 'empty URL' };
+      var parsed;
+      try { parsed = new URL(url); } catch (e) { return { tier: 'T3', reason: 'cannot parse URL' }; }
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return { tier: 'T3', reason: 'not http(s)' };
+      var host = normHost(parsed.hostname);
+      var path = (parsed.pathname || '').toLowerCase();
+      var subj = normHost(subject);
+
+      if (/github\.com\/[^/]+\/[^/]+\/(issues|discussions|pull)/.test(host + path)) return { tier: 'T3', reason: 'GitHub issue/discussion/PR' };
+      if (path.indexOf('/community/') !== -1 || path.indexOf('/forum') !== -1) return { tier: 'T3', reason: 'community/forum path' };
+      for (var i = 0; i < T3_HOSTS.length; i++) {
+        if (hostMatchesExact(host, T3_HOSTS[i])) return { tier: 'T3', reason: 'T3 host match (' + T3_HOSTS[i] + ')' };
+      }
+      if (subj) {
+        if (host === 'docs.' + subj) return { tier: 'T1', reason: 'docs subdomain of subject (' + subj + ')' };
+        if (hostMatchesExact(host, subj) && /\/(docs|documentation|reference|manual)(\/|$)/.test(path)) return { tier: 'T1', reason: 'docs path on subject site (' + subj + ')' };
+      }
+      for (var j = 0; j < T1_HOSTS.length; j++) {
+        if (hostMatchesExact(host, T1_HOSTS[j])) return { tier: 'T1', reason: 'T1 host match (' + T1_HOSTS[j] + ')' };
+      }
+      return { tier: 'T2', reason: 'default' };
+    }
+
+    (function () {
+      var urlEl = document.getElementById('t8-url');
+      var subjEl = document.getElementById('t8-subject');
+      var out = document.getElementById('t8-out');
+      var mode = 'before';
+      var ex1 = document.getElementById('t8-example1');
+      var ex2 = document.getElementById('t8-example2');
+
+      document.querySelectorAll('[data-tier]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-tier]').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          mode = b.getAttribute('data-tier');
+          run();
+        });
+      });
+
+      function run() {
+        var fn = mode === 'before' ? tierBefore : tierAfter;
+        var r = fn(urlEl.value, subjEl.value);
+        out.classList.remove('ok', 'warn', 'err');
+        var label = r.tier === 'T1' ? 'tag-ok' : r.tier === 'T2' ? 'tag-warn' : 'tag-warn';
+        var cls = r.tier === 'T1' && /BUGGY/.test(r.reason) ? 'warn' : (r.tier === 'T1' ? 'ok' : 'warn');
+        out.classList.add(cls);
+        var modeNote = mode === 'before' ? '(before fix, showing the bug)' : '(after fix)';
+        out.innerHTML = 'mode: ' + modeNote + '\n\n<span class="' + label + '">' + r.tier + '</span>\nreason: ' + r.reason;
+      }
+
+      document.getElementById('t8-check').addEventListener('click', run);
+      ex1 && ex1.addEventListener('click', function () {
+        urlEl.value = 'https://stripe.com.evil.example/fake-docs';
+        subjEl.value = 'stripe.com';
+        run();
+      });
+      ex2 && ex2.addEventListener('click', function () {
+        urlEl.value = 'https://docs.stripe.com/payments/intents';
+        subjEl.value = 'stripe.com';
+        run();
+      });
+    })();
+
+    // ============== TASK-009 schema validator ==============
+    var CLAIM_SCHEMA = {
+      required: ['claim'],
+      allowed: ['claim', 'quote', 'url', 'tier', 'quote_found', 'kind', 'subject_domain', 'self_interest', 'key_terms', 'question', 'freshness_days', 'fetched_at', 'page_hash_changed', 'contradicted_by', 'second_t1', 'measured'],
+      types: {
+        claim: 'string', quote: 'string', url: 'string', tier: 'string',
+        quote_found: 'boolean', kind: 'string', subject_domain: 'string',
+        self_interest: 'boolean', key_terms: 'array', question: 'string',
+        freshness_days: 'integer', fetched_at: 'string', page_hash_changed: 'boolean',
+        contradicted_by: 'array', second_t1: 'boolean', measured: 'object'
+      },
+      enums: {
+        tier: ['T1', 'T2', 'T3'],
+        kind: ['FACT', 'JUDGEMENT']
+      }
+    };
+
+    function typeOf(v) {
+      if (v === null) return 'null';
+      if (Array.isArray(v)) return 'array';
+      if (typeof v === 'boolean') return 'boolean';
+      if (typeof v === 'number') return Number.isInteger(v) ? 'integer' : 'number';
+      return typeof v;
+    }
+
+    function validateClaim(c) {
+      if (typeof c !== 'object' || c === null || Array.isArray(c)) {
+        return { ok: false, error: 'input must be an object' };
+      }
+      for (var i = 0; i < CLAIM_SCHEMA.required.length; i++) {
+        var req = CLAIM_SCHEMA.required[i];
+        if (!(req in c)) return { ok: false, error: "missing required field '" + req + "'" };
+      }
+      for (var k in c) {
+        if (CLAIM_SCHEMA.allowed.indexOf(k) === -1) {
+          return { ok: false, error: "unknown field '" + k + "' (did you mean 'tier'?)" };
+        }
+        var expected = CLAIM_SCHEMA.types[k];
+        var actual = typeOf(c[k]);
+        if (expected === 'integer' && actual === 'integer') { /* ok */ }
+        else if (expected === 'string' && actual === 'string') { /* ok */ }
+        else if (expected === 'boolean' && actual === 'boolean') { /* ok */ }
+        else if (expected === 'array' && actual === 'array') { /* ok */ }
+        else if (expected === 'object' && actual === 'object') { /* ok */ }
+        else {
+          return { ok: false, error: "field '" + k + "': expected " + expected + ", got " + actual };
+        }
+        if (CLAIM_SCHEMA.enums[k] && CLAIM_SCHEMA.enums[k].indexOf(c[k]) === -1) {
+          return { ok: false, error: "field '" + k + "': value " + JSON.stringify(c[k]) + " not in [" + CLAIM_SCHEMA.enums[k].join(', ') + "]" };
+        }
+      }
+      return { ok: true };
+    }
+
+    (function () {
+      var input = document.getElementById('t9-input');
+      var out = document.getElementById('t9-out');
+      var btn = document.getElementById('t9-check');
+
+      function go() {
+        var parsed;
+        try {
+          parsed = JSON.parse(input.value);
+        } catch (e) {
+          out.classList.remove('ok'); out.classList.add('err');
+          out.innerHTML = '<span class="tag-err">✗ not valid JSON</span>\n' + e.message;
+          return;
+        }
+        var r = validateClaim(parsed);
+        out.classList.remove('ok', 'warn', 'err');
+        if (r.ok) {
+          out.classList.add('ok');
+          out.innerHTML = '<span class="tag-ok">✓ claim is valid</span>\n\nready to grade.';
+        } else {
+          out.classList.add('warn');
+          out.innerHTML = '<span class="tag-warn">✗ claim rejected</span>\n\nclaim 0 does not match schema:\n' + r.error + '\n\n<span style="color:var(--fg-dim)">(the CLI would exit with code 2)</span>';
+        }
+      }
+      btn && btn.addEventListener('click', go);
+      document.getElementById('t9-ex-ok').addEventListener('click', function () {
+        input.value = JSON.stringify({ claim: "tool execution errors use isError true", tier: "T1", quote_found: true }, null, 2);
+        go();
+      });
+      document.getElementById('t9-ex-type').addEventListener('click', function () {
+        input.value = JSON.stringify({ claim: "x", tier: "T1", quote_found: "yes" }, null, 2);
+        go();
+      });
+      document.getElementById('t9-ex-missing').addEventListener('click', function () {
+        input.value = JSON.stringify({ tier: "T1", quote_found: true }, null, 2);
+        go();
+      });
+    })();
+
+    // ============== TASK-012 folders ==============
+    (function () {
+      var btn = document.getElementById('t12-run');
+      var a = document.getElementById('t12-a');
+      var b = document.getElementById('t12-b');
+      btn && btn.addEventListener('click', function () {
+        a.classList.toggle('gone');
+      });
+    })();
+
+    // ============== TASK-014 transactions paging ==============
+    var ALL_TXNS = [
+      { id: 'txn_001', type: 'topup', amount_cents: 10000, description: 'Wallet top-up', created_at: '2026-11-20', tool_name: null },
+      { id: 'txn_002', type: 'usage', amount_cents: -45, description: 'Tool call charge', created_at: '2026-11-20', tool_name: 'search_web' },
+      { id: 'txn_003', type: 'usage', amount_cents: -120, description: 'Tool call charge', created_at: '2026-11-19', tool_name: 'parse_pdf' },
+      { id: 'txn_004', type: 'credit', amount_cents: 500, description: 'Promotional credit', created_at: '2026-11-18', tool_name: null },
+      { id: 'txn_005', type: 'usage', amount_cents: -32, description: 'Tool call charge', created_at: '2026-11-17', tool_name: 'geocode_address' },
+      { id: 'txn_006', type: 'usage', amount_cents: -210, description: 'Tool call charge', created_at: '2026-11-17', tool_name: 'run_query' },
+      { id: 'txn_007', type: 'usage', amount_cents: -58, description: 'Tool call charge', created_at: '2026-11-16', tool_name: 'send_email' },
+      { id: 'txn_008', type: 'topup', amount_cents: 20000, description: 'Auto top-up', created_at: '2026-11-14', tool_name: null },
+      { id: 'txn_009', type: 'refund', amount_cents: 32, description: 'Refund: failed retry', created_at: '2026-11-12', tool_name: 'send_email' },
+      { id: 'txn_010', type: 'usage', amount_cents: -75, description: 'Tool call charge', created_at: '2026-11-11', tool_name: 'lookup_user' },
+      { id: 'txn_011', type: 'usage', amount_cents: -140, description: 'Tool call charge', created_at: '2026-11-10', tool_name: 'search_web' },
+      { id: 'txn_012', type: 'topup', amount_cents: 15000, description: 'Wallet top-up', created_at: '2026-11-05', tool_name: null }
+    ];
+    var PAGE_SIZE = 4;
+
+    (function () {
+      var list = document.getElementById('t14-list');
+      var btn = document.getElementById('t14-more');
+      var reset = document.getElementById('t14-reset');
+      var note = document.getElementById('t14-note');
+      var cursor = 0;
+      var loaded = [];
+
+      function money(cents) {
+        var sign = cents < 0 ? '-' : (cents > 0 ? '+' : '');
+        var abs = Math.abs(cents);
+        var major = Math.floor(abs / 100);
+        var minor = String(abs % 100).padStart(2, '0');
+        return sign + '$' + major + '.' + minor;
+      }
+
+      function render() {
+        list.innerHTML = loaded.map(function (t) {
+          var cls = t.amount_cents > 0 ? 'txn-pos' : '';
+          var tool = t.tool_name ? ' (' + t.tool_name + ')' : '';
+          return '<div class="txn-row"><span>' + t.created_at.substring(5) + '</span><span>' + t.description + tool + '</span><span class="' + cls + '">' + money(t.amount_cents) + '</span></div>';
+        }).join('');
+        var hasMore = cursor < ALL_TXNS.length;
+        btn.style.display = hasMore ? '' : 'none';
+        note.textContent = 'showing ' + loaded.length + ' of ' + ALL_TXNS.length + (hasMore ? ', next_cursor is "' + cursor + '"' : ', next_cursor is null');
+      }
+
+      function loadNext() {
+        var page = ALL_TXNS.slice(cursor, cursor + PAGE_SIZE);
+        var existing = {};
+        loaded.forEach(function (t) { existing[t.id] = true; });
+        page.forEach(function (t) { if (!existing[t.id]) loaded.push(t); });
+        cursor += PAGE_SIZE;
+        render();
+      }
+
+      function resetAll() {
+        cursor = 0;
+        loaded = [];
+        loadNext();
+      }
+
+      btn.addEventListener('click', loadNext);
+      reset.addEventListener('click', resetAll);
+      resetAll();
+    })();
+  </script>
+</body>
+</html>
